@@ -34,7 +34,7 @@ Audio input, pitch detection, note math and the reference oscillator. It has no 
 | `onNoteDetected` | Callback set by `Application`; receives the note object |
 | `getNote(hz)` | Nearest MIDI number |
 | `getStandardFrequency(midi)` | Exact frequency of a note for the current A4 |
-| `getCents(hz, midi)` | Cents offset from that note (`Math.floor`) |
+| `getCents(hz, midi)` | Cents offset from that note (`Math.round`) |
 | `play(hz)` / `stopOscillator()` | One shared sine `OscillatorNode` (chromatic manual mode) |
 
 See [pitch-and-notes.md](pitch-and-notes.md) for the formulas.
@@ -44,7 +44,7 @@ See [pitch-and-notes.md](pitch-and-notes.md) for the formulas.
 The horizontal scrolling strip of notes used in chromatic mode.
 
 - `createNotes()` builds one `.note` for every note in octaves 1–8 (96 in total). Each stores `data-name`, `data-value` (MIDI number), `data-octave` and `data-frequency` (strings, because they are `dataset` values). It fills `$notesMap[value]` and binds click handlers. In manual mode a click plays the note, and clicking the active note again stops the tone.
-- `update(note)` highlights the note via `active()` and writes the frequency readout. It ignores notes outside the map.
+- `update(note)` highlights the note via `active()` and writes the frequency readout. It returns `false` and changes nothing for notes outside the map (octaves 1–8). `Application.update` then leaves the meter alone too.
 - `active($note)` / `clearActive()` move the `.active` class. `active()` also scrolls the strip so the note is centred.
 - `toggleAutoMode()` flips `isAutoMode` (default `true`), clears the highlight and stops the oscillator when leaving manual mode.
 
@@ -70,7 +70,7 @@ Guitar mode. See [guitar-mode.md](guitar-mode.md).
 
 ## `frequency-bars.js`: `FrequencyBars(selector)`
 
-The canvas fills the body width and half its height. Its size is set **once** at construction. `update(uint8Array)` draws 64 bars in `#ecf0f1`.
+The canvas fills the body width and half its height. `resize()` sets that at construction and again on every window `resize` (including phone rotation). `update(uint8Array)` draws 64 bars in `#ecf0f1`.
 
 ## `app.js`: `Application`
 
@@ -82,13 +82,14 @@ The glue between the components. Its job is described in [architecture.md](archi
 | `start()` | Binds all events, opens the welcome dialog, starts the bars loop, enters guitar mode |
 | A4 click handler | SweetAlert number input → `parseInt` → updates `tuner.middleA`, rebuilds the notes and the guitar strings, saves to `localStorage` |
 | `toggleGuitarMode()` | Flips `isGuitarMode`, stops the oscillator, shows or hides `.notes`, `.auto` and `.guitar`, sets the button text, resets the meter |
-| `update(note)` | Chromatic display update (notes and meter) |
+| `update(note)` | Chromatic display update. The meter only moves if `notes.update` accepted the note |
 | `updateFrequencyBars()` | rAF loop |
 
 ## `style.css`
 
-- The body is `position: fixed`, so the page **never scrolls**. Everything has to fit on screen.
+- The body is `position: fixed`, so the page **never scrolls**. Everything has to fit on screen. The exception is `.guitar`, which runs from the vertical centre to the bottom of the screen and scrolls itself (`overflow-y: auto`, with a sticky `.guitar-status`) when the strings don't fit.
 - The meter sits above the vertical centre (`bottom: 50%`). `.notes` and `.guitar` sit below it (`top: 50%`), 400 px wide on desktop and full width at ≤ 768 px.
 - `[hidden] { display: none !important }` makes the `hidden` attribute work on elements that have a `display` rule.
-- `@media (max-height: 620px)` shrinks the guitar rows so all six strings fit on short phones such as the iPhone SE.
+- `@media (max-height: 620px)` shrinks the guitar rows so all six strings fit on short phones such as the iPhone SE without scrolling.
+- `.swal2-popup .swal2-styled.swal2-confirm` recolours the SweetAlert2 button. The extra `.swal2-popup` is needed because SweetAlert2 injects its own CSS after `style.css` with the same specificity.
 - Palette: `#2c3e50` text/needle, `#e74c3c` accent (active note, selected string, A4 value), `#27ae60` in tune, `#ecf0f1` bars, `#95a5a6` unselected strings.

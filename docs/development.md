@@ -71,7 +71,7 @@ await page.waitForTimeout(1300);                    // ~15 detections
 
 Useful selectors: `.guitar-string` (with `.selected` and `.tuned`), `.guitar-status`, `.guitar-toggle`, `.meter-pointer` (read `style.transform`), `.note.active`, and `.a4 span` → `.swal2-input` + `.swal2-confirm`. The global `app` is reachable from `page.evaluate`.
 
-Check layouts on short screens too, such as `devices["iPhone SE"]`. The page can't scroll, so anything below the fold can't be reached.
+Check layouts on short screens too, such as `devices["iPhone SE"]`. The page itself can't scroll. Only the guitar string list can, when it doesn't fit.
 
 ## Workflow
 

@@ -144,8 +144,9 @@ body {
   }
 }
 
-.swal-button {
-  background: #2c3e50;
+/* SweetAlert2 injects its CSS after this file: extra class to win specificity */
+.swal2-popup .swal2-styled.swal2-confirm {
+  background-color: #2c3e50;
 }
 
 .a4 {
@@ -187,11 +188,17 @@ body {
   width: 400px;
   position: fixed;
   top: 50%;
+  bottom: 0;
   left: 0;
   right: 0;
+  /* the page can't scroll, so the string list scrolls if it doesn't fit */
+  overflow-y: auto;
 }
 
 .guitar-status {
+  position: sticky;
+  top: 0;
+  background: #fff;
   text-align: center;
   font-size: 24px;
   height: 36px;

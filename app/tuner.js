@@ -134,7 +134,7 @@ Tuner.prototype.getStandardFrequency = function (note) {
  * @returns {number}
  */
 Tuner.prototype.getCents = function (frequency, note) {
-  return Math.floor(
+  return Math.round(
     (1200 * Math.log(frequency / this.getStandardFrequency(note))) / Math.log(2)
   );
 };

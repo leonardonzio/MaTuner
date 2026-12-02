@@ -19,10 +19,10 @@ Note names use the Unicode sharp **`♯` (U+266F)**, not `#`. Compare against `t
 | --- | --- |
 | `getStandardFrequency(n)` | `A4 · 2^((n − 69) / 12)` |
 | `getNote(f)` | `round(12 · log2(f / A4)) + 69`, the nearest note |
-| `getCents(f, n)` | `floor(1200 · log2(f / getStandardFrequency(n)))` |
+| `getCents(f, n)` | `round(1200 · log2(f / getStandardFrequency(n)))` |
 
 - 100 cents = 1 semitone. The value of `getNote` always lies within ±50 cents of `f`.
-- `getCents` uses `Math.floor`, so readings lean about 0.5 cent flat. Guitar mode computes its own unrounded cents (see [guitar-mode.md](guitar-mode.md)).
+- `getCents` rounds to the nearest whole cent. Guitar mode computes its own unrounded cents (see [guitar-mode.md](guitar-mode.md)).
 
 ## The A4 reference
 

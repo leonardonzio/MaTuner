@@ -52,7 +52,7 @@ MediaStreamSource(mic) ─▶ AnalyserNode ─▶ ScriptProcessorNode(4096, 1 in
 | State | What happens |
 | --- | --- |
 | Guitar mode | `guitar.update(note.frequency)` compares the frequency with the **selected string**. If it returns a number, it is the cents offset (clamped to ±50) and goes to the meter. `null` means the reading was ignored. |
-| Chromatic + Auto | The reading is debounced: the UI updates only when **two consecutive detections have the same note name** (`this.lastNote`). Then `update(note)` highlights the note in the strip and moves the meter. |
+| Chromatic + Auto | The reading is debounced: the UI updates only when **two consecutive detections have the same note name** (`this.lastNote`). Then `update(note)` highlights the note in the strip and moves the meter. A note outside octaves 1–8 is ignored, so neither the strip nor the meter changes. |
 | Chromatic + Manual | Detections are ignored. Clicking a note plays it through the oscillator instead. |
 
 Meter angle = `cents / 50 * 45` degrees, so ±50 cents maps to the ±45° ends of the dial.

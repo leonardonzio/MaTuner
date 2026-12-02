@@ -6,9 +6,14 @@
  */
 const FrequencyBars = function (selector) {
   this.$canvas = document.querySelector(selector);
+  this.canvasContext = this.$canvas.getContext("2d");
+  this.resize();
+  window.addEventListener("resize", this.resize.bind(this));
+};
+
+FrequencyBars.prototype.resize = function () {
   this.$canvas.width = document.body.clientWidth;
   this.$canvas.height = document.body.clientHeight / 2;
-  this.canvasContext = this.$canvas.getContext("2d");
 };
 
 /**

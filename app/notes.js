@@ -14,6 +14,8 @@ const Notes = function (selector, tuner) {
 
 Notes.prototype.createNotes = function () {
   this.$notesList.innerHTML = "";
+  this.$notes = [];
+  this.$notesMap = {};
   const minOctave = 1;
   const maxOctave = 8;
   for (var octave = minOctave; octave <= maxOctave; octave += 1) {
@@ -73,13 +75,19 @@ Notes.prototype.clearActive = function () {
   }
 };
 
+/**
+ * @param {object} note
+ * @returns {boolean} false if the note is outside the displayed octaves
+ */
 Notes.prototype.update = function (note) {
-  if (note.value in this.$notesMap) {
-    this.active(this.$notesMap[note.value]);
-    this.$frequency.childNodes[0].textContent = parseFloat(
-      note.frequency
-    ).toFixed(1);
+  if (!(note.value in this.$notesMap)) {
+    return false;
   }
+  this.active(this.$notesMap[note.value]);
+  this.$frequency.childNodes[0].textContent = parseFloat(
+    note.frequency
+  ).toFixed(1);
+  return true;
 };
 
 Notes.prototype.toggleAutoMode = function () {

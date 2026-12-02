@@ -109,8 +109,10 @@ Application.prototype.updateFrequencyBars = function () {
 };
 
 Application.prototype.update = function (note) {
-  this.notes.update(note);
-  this.meter.update((note.cents / 50) * 45);
+  // don't move the meter for a note the strip can't show
+  if (this.notes.update(note)) {
+    this.meter.update((note.cents / 50) * 45);
+  }
 };
 
 const app = new Application();

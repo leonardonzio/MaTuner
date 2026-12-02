@@ -45,4 +45,4 @@ To support another tuning:
 
 - On desktop the block is 400 px wide, and full width at ≤ 768 px. Rows are 44 px tall, which makes good touch targets.
 - Below 620 px of height, the rows shrink to 36 px so that all six fit (iPhone SE).
-- Landscape phones (around 340 px tall) don't fit, so tune in portrait. The page can't scroll because the body is `position: fixed`.
+- On screens that are still too short, such as landscape phones (around 340 px tall), the string list scrolls inside `.guitar`. The status line stays pinned at the top. The rest of the page can't scroll, because the body is `position: fixed`.
