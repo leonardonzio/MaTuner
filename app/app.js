@@ -4,6 +4,8 @@ const Application = function () {
   this.notes = new Notes(".notes", this.tuner);
   this.meter = new Meter(".meter");
   this.frequencyBars = new FrequencyBars(".frequency-bars");
+  this.guitar = new Guitar(".guitar", this.tuner);
+  this.isGuitarMode = false;
   this.update({
     name: "A",
     frequency: this.a4,
@@ -23,7 +25,12 @@ Application.prototype.start = function () {
   const self = this;
 
   this.tuner.onNoteDetected = function (note) {
-    if (self.notes.isAutoMode) {
+    if (self.isGuitarMode) {
+      const cents = self.guitar.update(note.frequency);
+      if (cents !== null) {
+        self.meter.update((cents / 50) * 45);
+      }
+    } else if (self.notes.isAutoMode) {
       if (self.lastNote === note.name) {
         self.update(note);
       } else {
@@ -40,14 +47,16 @@ Application.prototype.start = function () {
   this.$a4.addEventListener("click", function () {
     swal
       .fire({ input: "number", inputValue: self.a4 })
-      .then(function ({ value: a4 }) {
-        if (!parseInt(a4) || a4 === self.a4) {
+      .then(function ({ value }) {
+        const a4 = parseInt(value);
+        if (!a4 || a4 === self.a4) {
           return;
         }
         self.a4 = a4;
         self.$a4.innerHTML = a4;
         self.tuner.middleA = a4;
         self.notes.createNotes();
+        self.guitar.createStrings();
         self.update({
           name: "A",
           frequency: self.a4,
@@ -64,6 +73,31 @@ Application.prototype.start = function () {
   document.querySelector(".auto input").addEventListener("change", () => {
     this.notes.toggleAutoMode();
   });
+
+  this.$guitarToggle = document.querySelector(".guitar-toggle");
+  this.$guitarToggle.addEventListener("click", () => {
+    this.toggleGuitarMode();
+  });
+
+  // guitar mode is the default
+  this.toggleGuitarMode();
+};
+
+Application.prototype.toggleGuitarMode = function () {
+  this.isGuitarMode = !this.isGuitarMode;
+  this.tuner.stopOscillator();
+  this.notes.clearActive();
+  document.querySelector(".notes").hidden = this.isGuitarMode;
+  document.querySelector(".auto").hidden = this.isGuitarMode;
+  if (this.isGuitarMode) {
+    this.guitar.show();
+    this.guitar.select(this.guitar.selected);
+    this.$guitarToggle.textContent = "Chromatic";
+  } else {
+    this.guitar.hide();
+    this.$guitarToggle.textContent = "Guitar";
+  }
+  this.meter.update(0);
 };
 
 Application.prototype.updateFrequencyBars = function () {

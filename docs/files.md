@@ -1,0 +1,94 @@
+# File reference
+
+Everything lives in `app/`. Each JS file defines one global constructor. All files use the same pattern: `const X = function (selector, ...) {}` plus `X.prototype.method = ...`.
+
+## `index.html`
+
+Static markup and the script tags.
+
+| Element | Owner |
+| --- | --- |
+| `canvas.frequency-bars` | `FrequencyBars` |
+| `.meter` (`.meter-dot`, `.meter-pointer`; the tick marks are added by JS) | `Meter` |
+| `.notes` (`.notes-list`, `.frequency`) | `Notes` |
+| `.guitar` (`.guitar-status`, `.guitar-strings`), starts `hidden` | `Guitar` |
+| `.a4 span` (A4 value, clickable) | `Application` |
+| `button.guitar-toggle` | `Application` |
+| `label.auto` with checkbox | `Application` → `Notes.toggleAutoMode` |
+
+Script order: SweetAlert2 → aubio → `tuner.js` → `meter.js` → `frequency-bars.js` → `notes.js` → `guitar.js` → `app.js`. **A new component file must go before `app.js`.**
+
+## `tuner.js`: `Tuner(a4)`
+
+Audio input, pitch detection, note math and the reference oscillator. It has no DOM of its own.
+
+| Member | Purpose |
+| --- | --- |
+| `middleA` | A4 reference in Hz (set from `Application`) |
+| `semitone` | `69`, the MIDI number of A4 |
+| `bufferSize` | `4096` samples per analysis |
+| `noteStrings` | `["C","C♯",…,"B"]` (Unicode `♯`) |
+| `initGetUserMedia()` | Fallbacks for old `webkit`/`moz` `getUserMedia` and `webkitAudioContext` |
+| `init()` | Creates the AudioContext, analyser and processor, loads aubio, then calls `startRecord()` |
+| `startRecord()` | Requests the mic, connects the graph, fires `onNoteDetected` |
+| `onNoteDetected` | Callback set by `Application`; receives the note object |
+| `getNote(hz)` | Nearest MIDI number |
+| `getStandardFrequency(midi)` | Exact frequency of a note for the current A4 |
+| `getCents(hz, midi)` | Cents offset from that note (`Math.floor`) |
+| `play(hz)` / `stopOscillator()` | One shared sine `OscillatorNode` (chromatic manual mode) |
+
+See [pitch-and-notes.md](pitch-and-notes.md) for the formulas.
+
+## `notes.js`: `Notes(selector, tuner)`
+
+The horizontal scrolling strip of notes used in chromatic mode.
+
+- `createNotes()` builds one `.note` for every note in octaves 1–8 (96 in total). Each stores `data-name`, `data-value` (MIDI number), `data-octave` and `data-frequency` (strings, because they are `dataset` values). It fills `$notesMap[value]` and binds click handlers. In manual mode a click plays the note, and clicking the active note again stops the tone.
+- `update(note)` highlights the note via `active()` and writes the frequency readout. It ignores notes outside the map.
+- `active($note)` / `clearActive()` move the `.active` class. `active()` also scrolls the strip so the note is centred.
+- `toggleAutoMode()` flips `isAutoMode` (default `true`), clears the highlight and stops the oscillator when leaving manual mode.
+
+## `guitar.js`: `Guitar(selector, tuner)`
+
+Guitar mode. See [guitar-mode.md](guitar-mode.md).
+
+| Member | Purpose |
+| --- | --- |
+| `tunings` / `tuning` | `{ standard: [40,45,50,55,59,64] }`, MIDI numbers from the lowest string up / the key of the active tuning |
+| `selected` | Index of the string being tuned (default `0`, low E) |
+| `frequencies` | Target Hz for each string, computed in `createStrings()` |
+| `tuned` | Array of booleans for the ✓ marks |
+| `createStrings()` | Rebuilds the rows from the current tuning and A4, and clears the ✓ marks |
+| `select(i)` | Makes string `i` the target and resets the status |
+| `update(hz)` | Updates the status and ✓ marks; returns clamped cents, or `null` if the reading was ignored |
+| `show()` / `hide()` | Toggles the `hidden` attribute |
+
+## `meter.js`: `Meter(selector)`
+
+- `init()` adds 11 `.meter-scale` ticks, 9° apart from −45° to +45°. Ticks 0, 5 and 10 get `.meter-scale-strong`.
+- `update(deg)` rotates `.meter-pointer`. CSS animates the movement over 0.5 s.
+
+## `frequency-bars.js`: `FrequencyBars(selector)`
+
+The canvas fills the body width and half its height. Its size is set **once** at construction. `update(uint8Array)` draws 64 bars in `#ecf0f1`.
+
+## `app.js`: `Application`
+
+The glue between the components. Its job is described in [architecture.md](architecture.md).
+
+| Member | Purpose |
+| --- | --- |
+| `initA4()` | Reads A4 from `localStorage` and writes the label |
+| `start()` | Binds all events, opens the welcome dialog, starts the bars loop, enters guitar mode |
+| A4 click handler | SweetAlert number input → `parseInt` → updates `tuner.middleA`, rebuilds the notes and the guitar strings, saves to `localStorage` |
+| `toggleGuitarMode()` | Flips `isGuitarMode`, stops the oscillator, shows or hides `.notes`, `.auto` and `.guitar`, sets the button text, resets the meter |
+| `update(note)` | Chromatic display update (notes and meter) |
+| `updateFrequencyBars()` | rAF loop |
+
+## `style.css`
+
+- The body is `position: fixed`, so the page **never scrolls**. Everything has to fit on screen.
+- The meter sits above the vertical centre (`bottom: 50%`). `.notes` and `.guitar` sit below it (`top: 50%`), 400 px wide on desktop and full width at ≤ 768 px.
+- `[hidden] { display: none !important }` makes the `hidden` attribute work on elements that have a `display` rule.
+- `@media (max-height: 620px)` shrinks the guitar rows so all six strings fit on short phones such as the iPhone SE.
+- Palette: `#2c3e50` text/needle, `#e74c3c` accent (active note, selected string, A4 value), `#27ae60` in tune, `#ecf0f1` bars, `#95a5a6` unselected strings.
