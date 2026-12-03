@@ -1,6 +1,14 @@
-# Tuner documentation
+# MaTuner
 
-A tuner that runs in the browser. It listens to the microphone through the Web Audio API, detects pitch with [aubio.js](https://github.com/qiuxiang/aubiojs) (WASM), and shows which note you are playing and how far off it is.
+MaTuner is a tuner that lets you tune your instruments (especially the guitar) for free right in your browser.
+
+Since the online alternatives were bloated, paid, or incomplete, I forked https://github.com/qiuxiang/tuner to finally make all of this free and easily accessible.
+
+The rest of the README is AI-generated, use it as a reference manual.
+
+---
+
+MaTuner is tuner that runs in the browser. It listens to the microphone through the Web Audio API, detects pitch with [aubio.js](https://github.com/qiuxiang/aubiojs) (WASM), and shows which note you are playing and how far off it is.
 It has two modes:
 
 - **Guitar** (default): pick one of the six strings and tune it to its target note. Only standard tuning (E2 A2 D3 G3 B3 E4) is supported so far.
