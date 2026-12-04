@@ -71,6 +71,8 @@ await page.waitForTimeout(1300);                    // ~15 detections
 
 Useful selectors: `.guitar-string` (with `.selected` and `.tuned`), `.guitar-status`, `.guitar-toggle`, `.meter-pointer` (read `style.transform`), `.note.active`, and `.a4 span` → `.swal2-input` + `.swal2-confirm`. The global `app` is reachable from `page.evaluate`.
 
+Guitar mode moves to the next string about 1 s after a string is tuned. A test that checks one string at a time should turn that off right after the welcome dialog, with `page.evaluate(() => { app.guitar.autoSkipDelay = 1e9; })`.
+
 Check layouts on short screens too, such as `devices["iPhone SE"]`. The page itself can't scroll. Only the guitar string list can, when it doesn't fit.
 
 ## Workflow

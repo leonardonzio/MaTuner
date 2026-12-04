@@ -13,6 +13,24 @@ body {
   user-select: none;
 }
 
+/* blurred project logo in the background. It sits right after the
+   frequency-bars canvas in <body>, so it paints above the bars but below
+   every control, and it never takes clicks or taps.
+   The logo has a black background: invert + hue-rotate turns it light (to
+   blend into the white page) while keeping the hues (red glasses);
+   brightness pushes the near-black corners to pure white so no square shows */
+.logo-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url("logo.png") center / contain no-repeat;
+  filter: invert(1) hue-rotate(180deg) brightness(1.1) blur(6px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
 .notes {
   margin: auto;
   width: 400px;
@@ -198,7 +216,6 @@ body {
 .guitar-status {
   position: sticky;
   top: 0;
-  background: #fff;
   text-align: center;
   font-size: 24px;
   height: 36px;
@@ -217,9 +234,13 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* dark + thin white outline so the strings stand out over the background
+   logo and the frequency bars */
 .guitar-string-line {
   flex: 1;
-  background: #95a5a6;
+  background: #34495e;
+  box-shadow: 0 0 0 1px #fff;
+  border-radius: 2px;
   margin-right: 16px;
 }
 
@@ -267,5 +288,14 @@ body {
 
   .guitar-string {
     height: 36px;
+  }
+}
+
+/* only when the string list actually scrolls (e.g. landscape phones): give
+   the sticky status a background so the strings don't show through it.
+   Elsewhere it stays transparent so the background logo isn't cut by a band */
+@media (max-height: 500px) {
+  .guitar-status {
+    background: #fff;
   }
 }

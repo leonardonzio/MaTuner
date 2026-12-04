@@ -22,7 +22,7 @@
    - shows A4 as the initial note.
 4. `start()`:
    - sets the `tuner.onNoteDetected` callback;
-   - opens the "Welcome" SweetAlert dialog;
+   - opens the "Welcome to Matis Tuner!" SweetAlert dialog;
    - binds the A4 label, the Auto checkbox and the Guitar/Chromatic button;
    - starts the `requestAnimationFrame` loop that draws the frequency bars;
    - calls `toggleGuitarMode()`, so the app **opens in guitar mode**.

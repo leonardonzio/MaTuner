@@ -11,7 +11,7 @@ The rest of the README is AI-generated, use it as a reference manual.
 MaTuner is tuner that runs in the browser. It listens to the microphone through the Web Audio API, detects pitch with [aubio.js](https://github.com/qiuxiang/aubiojs) (WASM), and shows which note you are playing and how far off it is.
 It has two modes:
 
-- **Guitar** (default): pick one of the six strings and tune it to its target note. Only standard tuning (E2 A2 D3 G3 B3 E4) is supported so far.
+- **Guitar** (default): pick one of the six strings and tune it to its target note. Once it's in tune, the app moves to the next string by itself. Only standard tuning (E2 A2 D3 G3 B3 E4) is supported so far.
 - **Chromatic**: follows whatever note you play, across octaves 1–8. It can also play a reference tone.
 
 This repository is a fork of [qiuxiang/tuner](https://github.com/qiuxiang/tuner).

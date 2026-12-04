@@ -9,6 +9,7 @@ Static markup and the script tags.
 | Element | Owner |
 | --- | --- |
 | `canvas.frequency-bars` | `FrequencyBars` |
+| `.logo-bg` (blurred background logo, CSS only) | `style.css` |
 | `.meter` (`.meter-dot`, `.meter-pointer`; the tick marks are added by JS) | `Meter` |
 | `.notes` (`.notes-list`, `.frequency`) | `Notes` |
 | `.guitar` (`.guitar-status`, `.guitar-strings`), starts `hidden` | `Guitar` |
@@ -58,9 +59,11 @@ Guitar mode. See [guitar-mode.md](guitar-mode.md).
 | `selected` | Index of the string being tuned (default `0`, low E) |
 | `frequencies` | Target Hz for each string, computed in `createStrings()` |
 | `tuned` | Array of booleans for the ✓ marks |
+| `autoSkipDelay` / `skipTimer` | How long to show "In tune" before moving to the next string (1000 ms) / the pending `setTimeout`, or `null` |
 | `createStrings()` | Rebuilds the rows from the current tuning and A4, and clears the ✓ marks |
-| `select(i)` | Makes string `i` the target and resets the status |
-| `update(hz)` | Updates the status and ✓ marks; returns clamped cents, or `null` if the reading was ignored |
+| `select(i)` | Makes string `i` the target, resets the status and cancels any pending auto-skip |
+| `update(hz)` | Updates the status and ✓ marks, and starts the auto-skip once a string is tuned; returns clamped cents, or `null` if the reading was ignored (including during the auto-skip pause) |
+| `skipToNext()` | Schedules `select(selected + 1)` after `autoSkipDelay`; does nothing on the last string |
 | `show()` / `hide()` | Toggles the `hidden` attribute |
 
 ## `meter.js`: `Meter(selector)`
@@ -92,4 +95,14 @@ The glue between the components. Its job is described in [architecture.md](archi
 - `[hidden] { display: none !important }` makes the `hidden` attribute work on elements that have a `display` rule.
 - `@media (max-height: 620px)` shrinks the guitar rows so all six strings fit on short phones such as the iPhone SE without scrolling.
 - `.swal2-popup .swal2-styled.swal2-confirm` recolours the SweetAlert2 button. The extra `.swal2-popup` is needed because SweetAlert2 injects its own CSS after `style.css` with the same specificity.
-- Palette: `#2c3e50` text/needle, `#e74c3c` accent (active note, selected string, A4 value), `#27ae60` in tune, `#ecf0f1` bars, `#95a5a6` unselected strings.
+- `.logo-bg` shows `logo.png` blurred across the whole screen. Its filter is `invert(1) hue-rotate(180deg) brightness(1.1) blur(6px)` at `opacity: 0.35`: the logo has a black background, so it is inverted to blend into the white page while keeping its hues. It comes right after the bars canvas in `<body>`, so it paints above the bars and below every control, and it has `pointer-events: none` so it never takes clicks or taps.
+- `.guitar-status` has no background, so it doesn't cut a band through the logo. It only gets `#fff` at `max-height: 500px`, where the string list scrolls under it.
+- Palette: `#2c3e50` text/needle, `#e74c3c` accent (active note, selected string, A4 value), `#27ae60` in tune, `#ecf0f1` bars, `#34495e` unselected strings (with a 1 px white outline, so they stay visible over the background logo).
+
+## `logo.png`
+
+A 512 px web copy of the project logo `MaTuner-logo.png` (repo root, 1254 px, about 1.1 MB), used by `.logo-bg`. If the logo changes, regenerate it:
+
+```sh
+magick MaTuner-logo.png -resize 512x512 -strip -define png:compression-level=9 app/logo.png
+```

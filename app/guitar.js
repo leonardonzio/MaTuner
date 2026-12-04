@@ -18,6 +18,9 @@ const Guitar = function (selector, tuner) {
   this.selected = 0;
   this.inTuneCount = 0;
   this.tuned = [];
+  // once a string is in tune, show "In tune" for this long, then move on
+  this.autoSkipDelay = 1000;
+  this.skipTimer = null;
   this.createStrings();
 };
 
@@ -35,7 +38,7 @@ Guitar.prototype.createStrings = function () {
     $row.dataset.index = i;
     $row.innerHTML =
       '<div class="guitar-string-line" style="height:' +
-      (notes.length - i + 1) +
+      (notes.length - i + 2) +
       'px"></div>' +
       '<div class="guitar-string-note">' +
       this.tuner.noteStrings[value % 12] +
@@ -63,6 +66,9 @@ Guitar.prototype.createStrings = function () {
  * @param {number} index
  */
 Guitar.prototype.select = function (index) {
+  // a manual pick (or mode/A4 change) cancels a pending auto-skip
+  clearTimeout(this.skipTimer);
+  this.skipTimer = null;
   this.selected = index;
   this.inTuneCount = 0;
   this.$status.textContent = "Play the string";
@@ -78,6 +84,12 @@ Guitar.prototype.select = function (index) {
  * @returns {number|null} cents off the selected string (clamped to ±50), or null if ignored
  */
 Guitar.prototype.update = function (frequency) {
+  // string just tuned: ignore readings until we move to the next one,
+  // otherwise the still-ringing string is measured against the next target
+  if (this.skipTimer) {
+    return null;
+  }
+
   const target = this.frequencies[this.selected];
   const cents = 1200 * Math.log2(frequency / target);
 
@@ -93,6 +105,7 @@ Guitar.prototype.update = function (frequency) {
     if (this.inTuneCount >= 3) {
       this.tuned[this.selected] = true;
       this.$rows[this.selected].classList.add("tuned");
+      this.skipToNext();
     }
   } else {
     this.inTuneCount = 0;
@@ -102,6 +115,20 @@ Guitar.prototype.update = function (frequency) {
   }
 
   return Math.max(-50, Math.min(50, cents));
+};
+
+/**
+ * after autoSkipDelay, select the next string (nothing after the last one)
+ */
+Guitar.prototype.skipToNext = function () {
+  const next = this.selected + 1;
+  if (next >= this.$rows.length) {
+    return;
+  }
+  const self = this;
+  this.skipTimer = setTimeout(function () {
+    self.select(next);
+  }, this.autoSkipDelay);
 };
 
 Guitar.prototype.show = function () {
